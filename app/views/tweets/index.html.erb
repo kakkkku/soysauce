@@ -1,0 +1,67 @@
+
+<p style="color: #2c3e50; font-size: 1.2em;">Have a good time!</p>
+<h1>投稿されたレシピ一覧</h1>
+
+<h3>投稿を検索</h3>
+<%= form_tag({controller:"tweets", action:"index"}, method: :get) do %>
+  <%= text_field_tag :search %>
+  <%= submit_tag '検索する' %>
+<% end %>
+
+<%= link_to "新規投稿ページへ", new_tweet_path %>
+<div class="tweets-container">
+  <h2>🌟 いいねランキング TOP3 🌟</h2>
+    <% @rank_tweets.each do |t| %>
+     <div class="tweet">
+      <p>投稿者: <%= t.user.email %></p>
+      <p>名前: <%= t.name %></p>
+      <p>いいね数: <%= t.liked_users.count %></p>
+      <p>投稿日: <%= t.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+      <%= image_tag t.image.url, size: "250x200" if t.image.present? %>
+      <%= link_to '詳細を見る', tweet_path(t.id) %>
+    </div>
+  <% end %>
+
+  <h2>投稿一覧</h2>
+  <% @tweets.each do |t| %>
+    <div class="tweet">
+       <p>投稿者: <%= t.user.email %></p>
+       <p>名前: <%= t.name %></p>
+       <p>投稿日時: <%= t.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+       <p><%= image_tag t.image.url, size: "250x200" if t.image.present? %></p>
+       <p><%= link_to '詳細を見る', tweet_path(t.id) %></p>
+
+      <% if user_signed_in? %>
+        <% if current_user.already_liked?(t) %>
+        <%= link_to tweet_like_path(id: t.id, tweet_id: t.id), data: { turbo_method: :delete } do %>
+           <i class="fas fa-heart" style="color: red;"></i> いいねを取り消す
+          <% end %>
+        <% else %>
+        <%= link_to tweet_likes_path(id: t.id, tweet_id: t.id), data: { turbo_method: :post }  do %>
+              <i class="far fa-heart" style="color: gray;"></i> いいね
+          <% end %>
+        <% end %>
+        <p>いいねの数: <%= t.likes.count %></p>
+      <% else %>
+        <p>🤍 いいねの数: <%= t.likes.count %></p>
+      <% end %>
+
+       <% if t.user == current_user %>
+        <%= link_to "編集する", edit_tweet_path(t.id) %>
+        <%= button_to "削除する", tweet_path(t.id), method: :delete %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
+    <% Tag.all.each do |t| %>
+        <li><%= check_box :tag_ids, t.name %><%= t.name %></li>
+    <% end %>
+    <%= submit_tag '検索' %>
+<% end %>
+
+<%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
+    <%= text_field_tag :tag %>
+    <%= submit_tag 'タグを追加' %>
+<% end %>

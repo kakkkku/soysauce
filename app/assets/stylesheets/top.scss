@@ -1,0 +1,52 @@
+.top{
+    padding-top: 0;
+}
+
+.ice-hero.-scroll{
+  height: 180vh;               /* 滚动长度保持手感，可在 160–220 之间微调 */
+  background:#f7ca45;
+  display:grid;
+  place-items:center;          /* 关键：水平+垂直都居中 */
+  padding-top: 0;              /* 不再上推 */
+}
+
+/* 白色卡片容器 */
+.ice{
+  position:relative;
+  width:92vw; max-width:580px; /* 也可把 max-width 改 520，让“边框感”更紧凑 */
+  aspect-ratio:1/1.1;
+  background:#fff;
+  border-radius:24px;          /* 圆角稍微收一点，边缘看起来更薄 */
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.12);
+}
+
+/* 分层图片：共享样式 */
+.ice .cone,
+.ice .scoop{
+  position:absolute; left:50%;
+  --dx:0px;
+  transform:translateX(calc(-50% + var(--dx)));
+  filter:drop-shadow(0 12px 24px rgba(0,0,0,.16));
+  user-select:none; pointer-events:none;
+}
+
+/* 尺寸与位置（用 % + min/max-width，兼容 sassc） */
+.ice .cone{  bottom: 96px;  width: 50%; min-width:210px; max-width:310px; }
+.scoop1{     bottom: 278px; width: 50%; min-width:200px; max-width:310px; }
+.scoop2{     bottom: 376px; width: 46%; min-width:180px; max-width:280px; --dx:-56px; }
+.scoop3{     bottom: 448px; width: 44%; min-width:170px; max-width:260px; --dx: 68px; }
+
+/* 文案（逐行揭示） */
+.headline{
+  position:absolute; inset:0;
+  display:grid; place-items:center;
+  text-align:center; line-height:1.25;
+  font-weight:600; color:#1a1a1a;
+  font-family:"Noto Serif JP", serif;
+  pointer-events:none;
+}
+.headline .line{ display:block; font-size:4.8vw; will-change:transform,opacity; }
+/* 避免 clamp：用媒体查询兜底字体大小 */
+@media (min-width: 900px){ .headline .line{ font-size:36px; } }
+@media (max-width: 420px){ .headline .line{ font-size:18px; } }

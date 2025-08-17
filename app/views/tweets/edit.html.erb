@@ -1,0 +1,42 @@
+<h1>投稿編集</h1>
+
+<%= form_for @tweet, html: { multipart: true } do |f| %>
+  <div>
+    <%= f.label :name, "レシピ名" %>
+    <%= f.text_field :name %>
+  </div>
+
+  <div>
+    <%= f.label :food, "食材" %>
+    <%= f.text_field :food %>
+  </div>
+
+  <div>
+    <%= f.label :time, "時間" %>
+    <%= f.text_field :time %>
+  </div>
+
+  <div>
+    <%= f.label :season, "季節" %>
+    <%= f.text_field :season %>
+  </div>
+
+  <div>
+    <%= f.label :cooking, "レシピ" %>
+    <%= f.text_area :cooking %>
+  </div>
+
+  <div>
+    <%= f.label :point, "ポイント" %>
+    <%= f.text_area :point %>
+  </div>
+
+  <div class="field">
+    <%= f.label :image, "画像" %>
+    <%= f.file_field :image %>
+  </div>
+
+  <%= f.submit "編集する" %>
+<% end %>
+
+<%= link_to '戻る', tweets_path %>
