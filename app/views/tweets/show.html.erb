@@ -1,69 +1,120 @@
-<h1>投稿詳細</h1>
+<div class="tweet-detail-page">
+  <div class="tweet-detail-card">
 
-<p><strong>レシピ名:</strong> <%= @tweet.name %></p>
-<p><strong>食材:</strong> <%= @tweet.food %></p>
-<p><strong>時間:</strong> <%= @tweet.time %></p>
-<p><strong>季節:</strong> <%= @tweet.season %></p>
-<p><strong>作り方:</strong><br><%= simple_format(@tweet.cooking) %></p>
-<p><strong>感想・コメント:</strong> <%= @tweet.point %></p>
-<p><strong>投稿時間:</strong> <%= @tweet.created_at.in_time_zone('Tokyo').strftime('%Y年%m月%d日 %H:%M') %></p>
+    <h1 class="page-title">投稿詳細</h1>
 
-<% if @tweet.image.present? %>
-  <p><strong>画像:</strong><br>
-    <%= image_tag @tweet.image_url, size: "450x450", class: "tweet-image" %>
-  </p>
-<% end %>
+    <p class="recipe-row">
+      <span class="recipe-label">レシピ名:</span>
+      <span class="recipe-name"><%= @tweet.name %></span>
+    </p>
 
-<p><strong>投稿者:</strong> <%= @tweet.user.email %></p>
+    <p><strong>食材:</strong> <%= @tweet.food %></p>
+    <p><strong>時間:</strong> <%= @tweet.time %></p>
+    <p><strong>季節:</strong> <%= @tweet.season %></p>
+    <p><strong>作り方:</strong><br><%= simple_format(@tweet.cooking) %></p>
+    <p><strong>感想・コメント:</strong> <%= @tweet.point %></p>
+    <p><strong>投稿時間:</strong> <%= @tweet.created_at.in_time_zone('Tokyo').strftime('%Y年%m月%d日 %H:%M') %></p>
 
- <% if user_signed_in? %>
-     <% if current_user.already_liked?(@tweet) %>
-        <%= link_to tweet_like_path(id: @tweet.id, tweet_id: @tweet.id), data: { turbo_method: :delete } do %>
-            <p>いいねを取り消す</p><%= @tweet.likes.count %>
-        <% end %>
-     <% else %>
-        <%= link_to tweet_likes_path(id: @tweet.id, tweet_id: @tweet.id), data: { turbo_method: :post }  do %>
-            <p>いいね</p><%= @tweet.likes.count %>
-        <% end %>
-     <% end %>
-<% else %>
-    <p>いいねの数 = </p><%= @tweet.likes.count %>
-<% end %>
-</div>
-
-<h2>いいねしたユーザー</h2>
-<% @tweet.liked_users.each do |user| %>
-  <li><%= user.email %></li>
-<% end %>
-
-<div class="comment-wrapper">
-  <p>コメント一覧</p>
-  <% @comments.each do |c| %>
-    <div>
-      <%= c.user.email unless c.user.blank? %>
-      <br>
-      <%= c.content %>
-    </div>
-      <br>
-  <% end %>
-
-  <% if user_signed_in? %>
-    <%= form_with(model: [@tweet, @comment], local: true) do |f| %>
-      <%= f.text_area :content %>
-      <%= button_tag type: "submit" do %>
-        <i class="far fa-comments"></i> コメントする
-      <% end %>
+    <% if @tweet.image.present? %>
+      <p><strong>画像:</strong><br>
+        <%= image_tag @tweet.image_url,
+                  size: "450x400",       
+                  class: "tweet-image",
+                  style: "object-fit: cover; border-radius: 10px;" %>
+      </p>
     <% end %>
-  <% end %>
+
+    <p><strong>投稿者:</strong> <%= @tweet.user.email %></p>
+
+    <div class="like-row">
+      <% if user_signed_in? %>
+        <% if current_user.already_liked?(@tweet) %>
+          <%= link_to tweet_like_path(id: @tweet.id, tweet_id: @tweet.id),
+                      data: { turbo_method: :delete },
+                      class: "link-btn" do %>
+            いいねを取り消す
+          <% end %>
+        <% else %>
+          <%= link_to tweet_likes_path(id: @tweet.id, tweet_id: @tweet.id),
+                      data: { turbo_method: :post },
+                      class: "link-btn" do %>
+            いいね
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <span id="likeCountToggle" class="pill pill--count" role="button" tabindex="0" title="クリックして表示/非表示">
+        ♥ <%= @tweet.likes.count %>
+      </span>
+    </div>
+
+    <section id="likedUsersBox" class="liked-box" hidden>
+      <h3 class="section-subtitle">いいねしたユーザー</h3>
+      <ul class="liked-users">
+        <% @tweet.liked_users.each do |user| %>
+          <li><%= user.email %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="comments-box">
+      <p class="comments-box__title">コメント一覧</p>
+
+      <ul class="comment-list">
+        <% @comments.each do |c| %>
+          <li class="comment-item">
+            <div class="comment-author"><%= c.user&.email %></div>
+            <div class="comment-body"><%= simple_format(c.content) %></div>
+          </li>
+        <% end %>
+      </ul>
+
+      <% if user_signed_in? %>
+        <%= form_with(model: [@tweet, @comment], local: true, html: { class: "comment-form" }) do |f| %>
+          <%= f.text_area :content, rows: 3, placeholder: "コメントを書く…" %>
+          <%= f.submit "コメントする", class: "btn" %>
+        <% end %>
+      <% end %>
+    </section>
+
+    <div class="mt-2">
+      <% @tweet.tags.each do |tag| %>
+        <span class="tag-check"><%= tag.name %></span>
+      <% end %>
+    </div>
+
+    <div class="detail-actions">
+      <%= link_to '一覧に戻る', tweets_path, class: "btn btn-ghost" %>
+      <% if @tweet.user == current_user %>
+        <%= link_to "編集する", edit_tweet_path(@tweet), class: "btn" %>
+        <%= link_to "削除する", tweet_path(@tweet),
+                    data: { turbo_method: :delete, turbo_confirm: "本当に削除しますか？" },
+                    class: "btn btn-danger" %>
+      <% end %>
+    </div>
+
+  </div>
 </div>
 
-<% @tweet.tags.each do |tag| %>
-    <span><%= tag.name %></span>
-<% end %>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('likeCountToggle');
+    const box = document.getElementById('likedUsersBox');
+    if (!btn || !box) return;
 
-<%= link_to '一覧に戻る', tweets_path %>
+    const toggle = () => {
+      if (box.hasAttribute('hidden')) {
+        box.removeAttribute('hidden');
+      } else {
+        box.setAttribute('hidden', '');
+      }
+    };
 
-<% if @tweet.user == current_user %>
-  <%= link_to "編集する", edit_tweet_path(@tweet.id) %>
-  <%= button_to "削除する", tweet_path(@tweet.id), method: :delete %>
-<% end %>
+    btn.addEventListener('click', toggle);
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); toggle();
+      }
+    });
+  });
+</script>

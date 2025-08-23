@@ -1,68 +1,107 @@
 <h1>(cooking cooking)</h1>
-<h3>新規投稿ページ</h3>
-<%= form_for @tweet, html: { multipart: true } do |f| %>
-  
-
-  <div class="field">
-    <%= f.label :name %>
-    <%= f.text_field :name, :size => 30 %>
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">新規投稿ページ</h1>
+    <%= link_to "一覧に戻る", tweets_path, class: "btn-ghost" %>
   </div>
 
+  <%= form_for @tweet, html: { multipart: true, class: "form" } do |f| %>
+    <div class="form-grid">
+      <!-- レシピ名 -->
+      <div class="form-group">
+        <%= f.label :name, "レシピ名", class: "form-label" %>
+        <%= f.text_field :name, class: "form-input", placeholder: "例）バスクチーズケーキ" %>
+      </div>
 
-  <div class="field">
-    <%= f.label :food  %>
-    <%= f.text_area :food, :size => "30x2" %>
-  </div>
+      <!-- 時間(分) -->
+      <div class="form-group">
+        <%= f.label :time, "時間(分)", class: "form-label" %>
+        <%= f.number_field :time, class: "form-input", min: 0, step: 1, placeholder: "例）30" %>
+      </div>
 
+      <!-- 食材 -->
+      <div class="form-group form-col-span-2">
+        <%= f.label :food, "食材", class: "form-label" %>
+        <%= f.text_area :food, rows: 2, class: "form-textarea", placeholder: "例）クリームチーズ / グラニュー糖 / 生クリーム …" %>
+      </div>
 
-  <div class="field">
-    <%= f.label :time %>
-    <%= f.text_field :time, :size => 10 %>
-  </div>
+      <!-- 季節 -->
+      <div class="form-group">
+        <%= f.label :season, "季節", class: "form-label" %>
+        <%= f.select :season,
+                     options_for_select([["選択して下さい",""], ["春","春"],["夏","夏"],["秋","秋"],["冬","冬"],["いつでもいい","いつでもいい"]], @tweet.season),
+                     {}, class: "form-select" %>
+      </div>
 
+      <!-- レシピ（手順） -->
+      <div class="form-group form-col-span-2">
+        <%= f.label :cooking, "レシピ", class: "form-label" %>
+        <%= f.text_area :cooking, rows: 8, class: "form-textarea", placeholder: "手順を入力してください…" %>
+      </div>
 
-  <div class="field">
-    <%= f.label :season  %>
-    <%= f.select :season, 
-    [["春", "春"], 
-    ["夏", "夏"],
-    ["秋", "秋"],
-    ["冬", "冬"],
-    ["いつでもいい", "いつでもいい"]], include_blank: "選択して下さい" %>
-  </div>
+      <!-- ポイント -->
+      <div class="form-group form-col-span-2">
+        <%= f.label :point, "ポイント", class: "form-label" %>
+        <%= f.text_area :point, rows: 4, class: "form-textarea", placeholder: "コツやポイント…" %>
+      </div>
 
-
-  <div class="field">
-    <%= f.label :cooking  %>
-    <%= f.text_area :cooking, :size => "30x3" %>
-  </div>
-
-
-  <div class="field">
-    <%= f.label :point  %>
-    <%= f.text_area:point, :size => "30x2" %>
-  </div>
-
-
-  <div class="field">
-    <%= f.label :image %>
-    <%= f.file_field :image %>
-  </div>
-
-  <div class='form-group'>
-      <%= f.collection_check_boxes(:tag_ids, Tag.all, :id, :name) do |tag| %>
-          <div class='form-check'>
-              <%= tag.label class: 'form-check-label' do %>
-                  <%= tag.check_box class: 'form-check-input' %>
-                  <%= tag.text %>
-              <% end %>
+      <!-- 画像 -->
+      <div class="form-group">
+        <%= f.label :image, "画像", class: "form-label" %>
+        <div class="upload">
+          <%= f.file_field :image, accept: "image/*", class: "form-file", id: "tweet-image" %>
+          <div class="upload-preview">
+            <% if @tweet.image.present? %>
+              <%= image_tag @tweet.image.url, id: "image-preview", class: "preview-img" %>
+            <% else %>
+              <img id="image-preview" class="preview-img" alt="preview" style="display:none;">
+            <% end %>
           </div>
-      <% end %>
-  </div>
+        </div>
+      </div>
 
+      <!-- タグ（chip 風） -->
+      <div class="form-group form-col-span-2">
+        <span class="form-label">タグ</span>
+        <ul class="tag-cloud">
+          <%= f.collection_check_boxes(:tag_ids, Tag.order(:name), :id, :name) do |b| %>
+            <li>
+              <label class="tag-check">
+                <%= b.check_box %>
+                <span><%= b.text %></span>
+              </label>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
 
-    <%= f.submit "投稿する" %>
-<% end %>
+    <div class="form-actions">
+      <%= f.submit "投稿する", class: "btn" %>
+      <%= link_to "一覧に戻る", tweets_path, class: "btn-ghost" %>
+    </div>
+  <% end %>
+</div>
 
-
-<%= link_to "一覧に戻る", tweets_path %>
+<!-- 画像プレビュー（轻量，Turbo 也可） -->
+<script>
+  document.addEventListener("turbo:load", hookPreview);
+  document.addEventListener("DOMContentLoaded", hookPreview);
+  function hookPreview(){
+    var input = document.getElementById("tweet-image");
+    if(!input || input.dataset.bound) return;
+    input.dataset.bound = "1";
+    input.addEventListener("change", function(e){
+      var file = e.target.files && e.target.files[0];
+      var img  = document.getElementById("image-preview");
+      if(!img) return;
+      if(file){
+        img.src = URL.createObjectURL(file);
+        img.style.display = "block";
+      }else{
+        img.removeAttribute("src");
+        img.style.display = "none";
+      }
+    });
+  }
+</script>

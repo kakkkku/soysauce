@@ -5,29 +5,35 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    
-        <script src="https://kit.fontawesome.com/a6fbc56565.js" crossorigin="anonymous"></script>
-   
+    <script src="https://kit.fontawesome.com/a6fbc56565.js" crossorigin="anonymous"></script>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-  <% unless controller_name == 'sessions' || controller_name == 'registrations' %>
-    <header>
-        <h1>Soy sauce</h1> 
-        <div class="header-list">
-          <% if user_signed_in? %>
-            <p>こんにちは、<%= current_user.username %> さん</p>
-            <%= button_to 'ログアウト', destroy_user_session_path, method: :delete %>
-          <% else %>
-            <%= link_to 'ログイン', new_user_session_path %> |
-            <%= link_to '新規登録', new_user_registration_path %>
-          <% end %>
-        </div>
-      </header>
+  <%# 统一 body 的类名：开发环境加 debug；tweets#top 用 is-top，其余 is-sub %>
+  <% body_classes = [] %>
+  <% body_classes << 'debug' if Rails.env.development? %>
+  <% if controller_name == 'tweets' && action_name == 'top' %>
+    <% body_classes << 'is-top' %>
+  <% else %>
+    <% body_classes << 'is-sub' %>
   <% end %>
 
-  <%= yield %>
-</body>
+  <body class="<%= body_classes.join(' ') %>">
+    <%# 建议总是渲染 header，用 CSS 隐藏顶页，避免布局分叉 %>
+    <header>
+      <h1>Soy sauce</h1>
+      <div class="header-list">
+        <% if user_signed_in? %>
+          <p>こんにちは、<%= current_user.username %> さん</p>
+          <%= button_to 'ログアウト', destroy_user_session_path, method: :delete %>
+        <% else %>
+          <%= link_to 'ログイン', new_user_session_path %> |
+          <%= link_to '新規登録', new_user_registration_path %>
+        <% end %>
+      </div>
+    </header>
+
+    <%= yield %>
+  </body>
 </html>

@@ -1,67 +1,169 @@
+<div class="page">
 
-<p style="color: #2c3e50; font-size: 1.2em;">Have a good time!</p>
-<h1>投稿されたレシピ一覧</h1>
+  <!-- 顶部：提示 + 单层边框搜索框 -->
+  <p class="kicker kicker--muted">食のヒントは</p>
 
-<h3>投稿を検索</h3>
-<%= form_tag({controller:"tweets", action:"index"}, method: :get) do %>
-  <%= text_field_tag :search %>
-  <%= submit_tag '検索する' %>
-<% end %>
+  <div class="section search-section">
+    <%= form_tag({controller: "tweets", action: "index"}, method: :get, class: "searchbar searchbar--flat", role: "search") do %>
+      <span class="searchbar__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <%= text_field_tag :search,
+                         params[:search],
+                         placeholder: "投稿を検索",
+                         class: "searchbar__input",
+                         autocomplete: "off",
+                         "aria-label": "投稿を検索" %>
+      <button class="searchbar__submit" type="submit">検索</button>
+    <% end %>
 
-<%= link_to "新規投稿ページへ", new_tweet_path %>
-<div class="tweets-container">
-  <h2>🌟 いいねランキング TOP3 🌟</h2>
-    <% @rank_tweets.each do |t| %>
-     <div class="tweet">
-      <p>投稿者: <%= t.user.email %></p>
-      <p>名前: <%= t.name %></p>
-      <p>いいね数: <%= t.liked_users.count %></p>
-      <p>投稿日: <%= t.created_at.strftime("%Y-%m-%d %H:%M") %></p>
-      <%= image_tag t.image.url, size: "250x200" if t.image.present? %>
-      <%= link_to '詳細を見る', tweet_path(t.id) %>
+    <div class="search-actions">
+      <%= link_to "新規投稿ページへ", new_tweet_path, class: "btn-ghost" %>
     </div>
-  <% end %>
+  </div>
 
-  <h2>投稿一覧</h2>
-  <% @tweets.each do |t| %>
-    <div class="tweet">
-       <p>投稿者: <%= t.user.email %></p>
-       <p>名前: <%= t.name %></p>
-       <p>投稿日時: <%= t.created_at.strftime("%Y-%m-%d %H:%M") %></p>
-       <p><%= image_tag t.image.url, size: "250x200" if t.image.present? %></p>
-       <p><%= link_to '詳細を見る', tweet_path(t.id) %></p>
+  <!-- ランキング：PC 3 列 / 手机 1 列（不显示编辑/删除） -->
+  <div class="section">
+    <div class="section-head">
+      <h2 class="section-title">🌟 いいねランキング TOP3 🌟</h2>
+    </div>
 
-      <% if user_signed_in? %>
-        <% if current_user.already_liked?(t) %>
-        <%= link_to tweet_like_path(id: t.id, tweet_id: t.id), data: { turbo_method: :delete } do %>
-           <i class="fas fa-heart" style="color: red;"></i> いいねを取り消す
-          <% end %>
-        <% else %>
-        <%= link_to tweet_likes_path(id: t.id, tweet_id: t.id), data: { turbo_method: :post }  do %>
-              <i class="far fa-heart" style="color: gray;"></i> いいね
-          <% end %>
+    <div class="ranking-list">
+      <% @rank_tweets.each do |t| %>
+        <article class="ranking-card">
+          <%= image_tag t.image.url, class: "ranking-card__thumb" if t.image.present? %>
+          <div class="ranking-card__body">
+            <h3 class="ranking-card__title"><%= t.name %></h3>
+            <div class="ranking-card__meta">
+              <span>@<%= t.user.try(:display_name) || t.user.email %></span>
+              <span><%= t.created_at.strftime("%Y-%m-%d %H:%M") %></span>
+            </div>
+
+            <div class="ranking-card__actions">
+              <div class="action-row">
+                <%= link_to '詳細を見る', tweet_path(t.id), class: "link-btn" %>
+              </div>
+
+              <div class="action-row like-row">
+                <% if user_signed_in? %>
+                  <% if current_user.already_liked?(t) %>
+                    <%= link_to tweet_like_path(id: t.id, tweet_id: t.id),
+                                data: { turbo_method: :delete }, class: "link-btn" do %>
+                      <i class="fas fa-heart" style="color:red;"></i> いいねを取り消す
+                    <% end %>
+                  <% else %>
+                    <%= link_to tweet_likes_path(id: t.id, tweet_id: t.id),
+                                data: { turbo_method: :post }, class: "link-btn" do %>
+                      <i class="far fa-heart" style="color:gray;"></i> いいね
+                    <% end %>
+                  <% end %>
+                <% end %>
+                <span class="pill pill--count"><i class="fas fa-heart"></i> <%= t.likes.count %></span>
+              </div>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- 投稿一覧：PC 4 列 / 手机 1 列（3 行：詳細 / いいね+数 / 編集+削除） -->
+  <div class="section">
+    <div class="section-head">
+      <h2 class="section-title">投稿一覧</h2>
+    </div>
+
+    <div class="post-grid">
+      <% @tweets.each do |t| %>
+        <article class="post-card">
+          <%= image_tag t.image.url, class: "post-card__thumb" if t.image.present? %>
+          <h3 class="post-card__title"><%= t.name %></h3>
+          <div class="post-card__meta">
+            <span>@<%= t.user.try(:display_name) || t.user.email %></span>
+            <span><%= t.created_at.strftime("%Y-%m-%d %H:%M") %></span>
+          </div>
+
+          <div class="post-card__actions">
+            <div class="action-row">
+              <%= link_to '詳細を見る', tweet_path(t.id), class: "link-btn" %>
+            </div>
+
+            <div class="action-row like-row">
+              <% if user_signed_in? %>
+                <% if current_user.already_liked?(t) %>
+                  <%= link_to tweet_like_path(id: t.id, tweet_id: t.id),
+                              data: { turbo_method: :delete }, class: "link-btn" do %>
+                    <i class="fas fa-heart" style="color:red;"></i> いいねを取り消す
+                  <% end %>
+                <% else %>
+                  <%= link_to tweet_likes_path(id: t.id, tweet_id: t.id),
+                              data: { turbo_method: :post }, class: "link-btn" do %>
+                    <i class="far fa-heart" style="color:gray;"></i> いいね
+                  <% end %>
+                <% end %>
+              <% end %>
+              <span class="pill pill--count"><i class="fas fa-heart"></i> <%= t.likes.count %></span>
+            </div>
+
+            <% if user_signed_in? && t.user == current_user %>
+              <div class="action-row action-row--manage">
+                <%= link_to "編集する", edit_tweet_path(t.id), class: "btn btn-sm" %>
+                <%= link_to "削除する", tweet_path(t.id),
+                            data: { turbo_method: :delete, turbo_confirm: "本当に削除しますか？" },
+                            class: "btn btn-danger btn-sm" %>
+              </div>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- タグで検索 -->
+  <div class="section">
+    <div class="section-head">
+      <h2 class="section-title">タグで検索</h2>
+    </div>
+
+    <%= form_tag({controller:"tweets", action:"index"}, method: :get, class: "tag-filter") do %>
+      <ul class="meta-row">
+        <% Tag.order(:name).each do |tag| %>
+          <li>
+            <label class="tag-check">
+              <%= check_box_tag "tag_ids[#{tag.name}]", "1",
+                                params.dig(:tag_ids, tag.name).present? %>
+              <span><%= tag.name %></span>
+            </label>
+          </li>
         <% end %>
-        <p>いいねの数: <%= t.likes.count %></p>
-      <% else %>
-        <p>🤍 いいねの数: <%= t.likes.count %></p>
-      <% end %>
+      </ul>
 
-       <% if t.user == current_user %>
-        <%= link_to "編集する", edit_tweet_path(t.id) %>
-        <%= button_to "削除する", tweet_path(t.id), method: :delete %>
-      <% end %>
-    </div>
-  <% end %>
+      <div class="mt-2" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" id="clear-tags" class="btn-ghost">選択をクリア</button>
+        <%= submit_tag '検索', class: "btn" %>
+      </div>
+    <% end %>
+
+    <%= form_tag({controller:"tweets", action:"index"}, method: :get, class: "mt-4") do %>
+      <div style="display:flex; gap:10px; align-items:center; max-width:760px;">
+        <%= text_field_tag :tag, params[:tag], placeholder: "例）和風、スイーツ…", style: "flex:1;" %>
+        <%= submit_tag 'タグを追加', class: "btn" %>
+      </div>
+    <% end %>
+  </div>
 </div>
 
-<%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
-    <% Tag.all.each do |t| %>
-        <li><%= check_box :tag_ids, t.name %><%= t.name %></li>
-    <% end %>
-    <%= submit_tag '検索' %>
-<% end %>
-
-<%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
-    <%= text_field_tag :tag %>
-    <%= submit_tag 'タグを追加' %>
-<% end %>
+<script>
+  document.addEventListener("turbo:load", function(){
+    var btn = document.getElementById("clear-tags");
+    if(!btn) return;
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".tag-filter input[type='checkbox']").forEach(function(cb){
+        cb.checked = false;
+      });
+    });
+  });
+</script>

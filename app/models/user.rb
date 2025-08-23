@@ -12,4 +12,10 @@ class User < ApplicationRecord
   def already_liked?(tweet)
     self.likes.exists?(tweet_id: tweet.id)
   end
+  
+  def display_name
+    respond_to?(:name) && name.present? ? name :
+      (respond_to?(:username) && username.present? ? username :
+      email.to_s.split("@").first)
+  end
 end

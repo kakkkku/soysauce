@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  tweet: one
+  name: MyString
+  amount: MyString
+  position: 1
+
+two:
+  tweet: two
+  name: MyString
+  amount: MyString
+  position: 1

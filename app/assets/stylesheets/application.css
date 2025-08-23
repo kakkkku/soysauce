@@ -10,51 +10,160 @@
  * files in this directory. Styles in this file should be added after the last require_* statement.
  * It is generally better to create a new file per style scope.
  *
- *= require_tree .
+ *= require top
+ *= require sub
+ *= require auth
  *= require_self
+ *= require overrides
  */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root{
+  --brand-font: 'Montserrat', 'Hiragino Kaku Gothic ProN', 'Hiragino Kaku Gothic Pro',
+                'Noto Sans JP', Meiryo, 'Segoe UI', system-ui, sans-serif;
+  --brand-color: #00acee;
+
+  --brand-yellow-500: #f4c542;
+  --brand-yellow-600: #e0b73d;
+
+  --btn-fs: 1.05rem;
+  --btn-py: 10px;
+  --btn-px: 18px;
 }
+
+/* -------------------- Reset / 基础排版 -------------------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { font-size: 16px; }
 
 body {
   font-family: "Hiragino Kaku Gothic Pro", "ヒラギノ角ゴ Pro W3", "メイリオ", Meiryo, sans-serif;
   background-color: #f9f9f9;
   color: #333;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+h1, h2, h3, h4, h5 {
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 0.5em;
+}
+
+p { margin-bottom: 1em; line-height: 1.7; }
+
+a {
+  color: var(--brand-color);
+  text-decoration: none;
+  transition: opacity .2s ease, color .2s ease;
+}
+a:hover { opacity: .8; }
+
+/* -------------------- Header -------------------- */
 header {
-  background-color: #00acee;
+  position: fixed;
+  inset: 0 0 auto 0; /* top:0; left:0; right:0 */
+  height: 60px;
+  background-color: var(--brand-yellow-500);
+  color: #fff;
   padding: 10px 20px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  color: white;
-  z-index: 10;
-  position: fixed;
-  width: 100%;
+  justify-content: space-between;
+  z-index: 1000;
 }
 
-header a, header form button {
-  color: white;
-  text-decoration: none;
+header h1,
+header h1 a,
+.site-title {
+  font-family: var(--brand-font);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  line-height: 1;
+  color: #fff;
+  margin: 0;
+  font-size: 1.8rem;
+}
+header h1 a { color:#fff; text-decoration:none; }
+
+.header-list { display: flex; align-items: center; gap: 10px; }
+.header-list p { margin: 0; }
+
+header a,
+header form button {
+  color: #fff;
   font-weight: bold;
+  text-decoration: none;
   margin: 0 5px;
 }
 
-header form {
-  display: inline;
-}
-
+header form { display: inline; }
 header form button {
   background: none;
   border: none;
   cursor: pointer;
 }
+header a:hover,
+header form button:hover { opacity: .8; }
 
+/* -------------------- 按钮 / 表单 -------------------- */
+button,
+input[type="submit"],
+.btn {
+  background-color: var(--brand-yellow-500);
+  color: #fff;
+  font-size: var(--btn-fs);
+  padding: var(--btn-py) var(--btn-px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: .02em;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color .2s ease, opacity .2s ease, transform .06s ease;
+}
+button:hover,
+input[type="submit"]:hover,
+.btn:hover {
+  background-color: var(--brand-yellow-600);
+}
+button:active,
+input[type="submit"]:active,
+.btn:active { transform: translateY(1px); }
+
+/* 次要按钮 */
+.btn-ghost {
+  background: #fff;
+  color: #222;
+  border: 1px solid #e5e5e5;
+}
+.btn-ghost:hover { background: #f7f7f7; }
+
+/* 表单控件 */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+textarea,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  margin: 6px 0 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+  outline: none;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--brand-color);
+  box-shadow: 0 0 0 3px rgba(0, 172, 238, .15);
+}
+
+/* 文件上传 */
 input[type="file"] {
   display: block;
   margin: 10px 0;
@@ -62,21 +171,23 @@ input[type="file"] {
   color: #333;
   background-color: #fff;
   border: 1px solid #ccc;
-  padding: 5px;
-  border-radius: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
-input[type="submit"] {
-  background-color: #00acee;
-  color: white;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-}
+/* -------------------- 布局工具 -------------------- */
+.container { max-width: 1080px; margin: 0 auto; padding: 20px; }
+.text-center { text-align: center; }
+.mt-2 { margin-top: .5rem; } .mt-4 { margin-top: 1rem; }
+.mb-2 { margin-bottom: .5rem; } .mb-4 { margin-bottom: 1rem; }
 
-input[type="submit"]:hover {
-  background-color: #008bb9;
+/* 列表卡片（示例） */
+.tweet-card { text-align: left; }
+
+/* -------------------- 响应式 -------------------- */
+@media (max-width: 640px) {
+  header { padding: 10px 14px; }
+  header h1,
+  .site-title { font-size: 1.4rem; letter-spacing: .07em; }
 }

@@ -1,26 +1,60 @@
-<h2>ログイン</h2>
+<%# app/views/users/sessions/new.html.erb %>
+<style>
+:root{--auth-yellow:#f6c342}
+.auth-wrap{
+  min-height:100vh; padding:40px 16px;
+  display:flex; justify-content:center; align-items:center;
+  background:var(--auth-yellow);
+}
+.auth-card{
+  width:min(640px,92vw);
+  background:#fff; border-radius:18px;
+  padding:28px 28px 24px;
+  box-shadow:0 10px 24px rgba(0,0,0,.12);
+}
+.auth-title{margin:0 0 16px; font-size:1.5rem; font-weight:700}
+.field{margin:12px 0}
+input[type="email"], input[type="password"]{
+  width:100%; padding:10px 12px; border:1px solid #d9d9d9; border-radius:10px;
+}
+.actions{margin-top:18px}
+.actions input[type="submit"]{
+  width:100%; padding:12px 16px; border:none; border-radius:12px;
+  background:#222; color:#fff; font-weight:700; cursor:pointer;
+}
+.actions input[type="submit"]:hover{ filter:brightness(.97) }
+.auth-links{ margin-top:12px; display:flex; justify-content:space-between; gap:12px }
+</style>
 
-<%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="field">
-    <%= f.label :email, "メールアドレス" %><br />
-    <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
-  </div>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="auth-title">ログイン</h1>
 
-  <div class="field">
-    <%= f.label :password, "パスワード" %><br />
-    <%= f.password_field :password, autocomplete: "current-password" %>
-  </div>
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <div class="field">
+        <%= f.label :email, "メールアドレス" %><br />
+        <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
+      </div>
 
-  <% if devise_mapping.rememberable? %>
-    <div class="field">
-      <%= f.check_box :remember_me %>
-      <%= f.label :remember_me, "ログイン状態を保持" %>
+      <div class="field">
+        <%= f.label :password, "パスワード" %><br />
+        <%= f.password_field :password, autocomplete: "current-password" %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div class="field" style="display:flex;align-items:center;gap:8px">
+          <%= f.check_box :remember_me %>
+          <%= f.label :remember_me, "ログイン状態を保持" %>
+        </div>
+      <% end %>
+
+      <div class="actions">
+        <%= f.submit "ログイン" %>
+      </div>
+    <% end %>
+
+    <div class="auth-links">
+      <%= render "users/shared/links" %>
     </div>
-  <% end %>
-
-  <div class="actions">
-    <%= f.submit "ログイン" %>
   </div>
-<% end %>
-
-<%= render "users/shared/links" %>
+</div>

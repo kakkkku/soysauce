@@ -1,52 +1,131 @@
-.top{
-    padding-top: 0;
-}
-
-.ice-hero.-scroll{
-  height: 180vh;               /* 滚动长度保持手感，可在 160–220 之间微调 */
+.ice-hero {
+  min-height: 100svh; /* 原本是 height:100vh; 建议这样写，移动端更稳 */
   background:#f7ca45;
-  display:grid;
-  place-items:center;          /* 关键：水平+垂直都居中 */
-  padding-top: 0;              /* 不再上推 */
+  display:grid; place-items:center;
+  position:relative; overflow:hidden; padding:24px;
 }
 
-/* 白色卡片容器 */
-.ice{
+/* 白色卡片（承载三层图） */
+.ice {
   position:relative;
-  width:92vw; max-width:580px; /* 也可把 max-width 改 520，让“边框感”更紧凑 */
-  aspect-ratio:1/1.1;
+  /* ⚠️ 宽度交给 overrides.css 控制，这里不要再写 92vw */
+  aspect-ratio:4/5;
   background:#fff;
-  border-radius:24px;          /* 圆角稍微收一点，边缘看起来更薄 */
+  border-radius:22px;
   overflow:hidden;
   box-shadow:0 20px 60px rgba(0,0,0,.12);
 }
 
-/* 分层图片：共享样式 */
+/* 三层图的共用定位 */
 .ice .cone,
-.ice .scoop{
-  position:absolute; left:50%;
-  --dx:0px;
-  transform:translateX(calc(-50% + var(--dx)));
+.ice .scoop {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
   filter:drop-shadow(0 12px 24px rgba(0,0,0,.16));
-  user-select:none; pointer-events:none;
+  user-select:none;
+  pointer-events:none;
 }
 
-/* 尺寸与位置（用 % + min/max-width，兼容 sassc） */
-.ice .cone{  bottom: 96px;  width: 50%; min-width:210px; max-width:310px; }
-.scoop1{     bottom: 278px; width: 50%; min-width:200px; max-width:310px; }
-.scoop2{     bottom: 376px; width: 46%; min-width:180px; max-width:280px; --dx:-56px; }
-.scoop3{     bottom: 448px; width: 44%; min-width:170px; max-width:260px; --dx: 68px; }
+/* 初始摆位（按素材微调） */
+.ice .cone  { bottom:48px; width:76%; }
+.scoop1     { bottom:54px; width:74%; }
+.scoop2     { bottom:68px; width:72%; transform:translateX(calc(-50% + 48px)); }
 
 /* 文案（逐行揭示） */
-.headline{
-  position:absolute; inset:0;
+.headline {
+  position:absolute;
+  inset:0;
   display:grid; place-items:center;
-  text-align:center; line-height:1.25;
-  font-weight:600; color:#1a1a1a;
+  text-align:center;
+  line-height:1.25;
+  font-weight:500;
+  color:#1a1a1a;
   font-family:"Noto Serif JP", serif;
   pointer-events:none;
 }
-.headline .line{ display:block; font-size:4.8vw; will-change:transform,opacity; }
+
+.headline .line {
+  display:block;
+  font-size: clamp(18px, 3.2vw, 34px);
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #222;
+  text-align: center;
+  will-change: transform, opacity;
+}
+
 /* 避免 clamp：用媒体查询兜底字体大小 */
-@media (min-width: 900px){ .headline .line{ font-size:36px; } }
-@media (max-width: 420px){ .headline .line{ font-size:18px; } }
+@media (min-width: 900px){
+  .headline .line { font-size:36px; }
+}
+@media (max-width: 420px){
+  .headline .line { font-size:18px; }
+}
+
+.ice .headline { padding: 10px 18px; }
+.ice .headline .line:first-child { margin-top: 2px; }
+.ice .headline .line:last-child  { margin-bottom: 10px; }
+
+/* 覆盖全屏的点击层 */
+.enter-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  cursor: default;
+  z-index: 999;
+}
+.enter-layer.ready {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 品牌 logo */
+.brand {
+  position: fixed;
+  top: 50px;
+  left: 48px;
+  z-index: 1000;
+
+  font-family: 'Josefin Sans', sans-serif;
+  font-weight: 400;
+  font-size: 96px;
+  letter-spacing: 6px;
+  line-height: 1;
+
+  color: #fff;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: opacity .3s ease;
+}
+.brand:hover { opacity: 0.6; }
+
+@media (max-width: 768px){
+  .brand {
+    top: 20px;
+    font-size: 48px;
+    letter-spacing: 3px;
+  }
+  .ice {
+    width: 90vw; /* 这里保留小屏专用的限制 */
+    max-width: 360px;
+    margin-top: 100px;
+  }
+}
+
+/* 页脚文本 */
+.footer-text {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  color: #fff;
+  opacity: 0.85;
+  text-transform: uppercase;
+  pointer-events: none;
+  margin-bottom: 2rem;
+}

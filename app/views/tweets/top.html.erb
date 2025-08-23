@@ -1,26 +1,25 @@
 <div class="top">
-  <%= link_to "投稿一覧", tweets_path %>
+  <%#= link_to "投稿一覧", tweets_path %>
+  <a class="brand" href="<%= tweets_path %>">Soy sauce</a>
 
-  <section class="ice-hero -scroll">
-    <div class="ice">
+  <section class="ice-hero -scroll" aria-label="Ice hero">
+    <div class="ice" id="iceCard">
       <img class="cone"  alt="cone"
-           src="https://res.cloudinary.com/deso7uq0a/image/upload/f_auto,q_auto,dpr_auto,c_crop,g_south,h_900/ice/ian-dooley-TLD6iCOlyb0-unsplash.jpg">
+         src="https://res.cloudinary.com/deso7uq0a/image/upload/f_auto,q_auto,dpr_auto/w_900/v1755684863/cone_krsox6.png">
+      <img class="scoop scoop1" alt="scoop 1"
+         src="https://res.cloudinary.com/deso7uq0a/image/upload/f_png,q_auto,dpr_auto/w_800/v1755684874/scoop-1_gc5ysp.png">
+      <img class="scoop scoop2" alt="scoop 2"
+         src="https://res.cloudinary.com/deso7uq0a/image/upload/f_png,q_auto,dpr_auto/w_800/v1755684876/scoop-2_chdqwm.png">
+    </div>
 
-      <img class="scoop scoop1" alt="scoop1"
-           src="https://res.cloudinary.com/deso7uq0a/image/upload/f_png,q_auto,ar_1:1,c_fill,g_center,r_max,b_transparent,w_800/ice/ian-dooley-TLD6iCOlyb0-unsplash.jpg">
-
-      <img class="scoop scoop2" alt="scoop2"
-           src="https://res.cloudinary.com/deso7uq0a/image/upload/f_png,q_auto,ar_1:1,c_fill,g_north,r_max,b_transparent,w_800/ice/ian-dooley-TLD6iCOlyb0-unsplash.jpg">
-
-      <img class="scoop scoop3" alt="scoop3"
-           src="https://res.cloudinary.com/deso7uq0a/image/upload/f_png,q_auto,ar_1:1,c_fill,g_north,r_max,b_transparent,e_colorize:25,co_rgb:7dd3fc,w_800/ice/ian-dooley-TLD6iCOlyb0-unsplash.jpg">
-
-      <div class="headline">
-        <span class="line">食のヒントは、</span>
-        <span class="line">いつでもここに。</span>
-      </div>
+    <div class="headline">
+      <span class="line">食のヒントは、</span>
+      <span class="line">いつでもここに。</span>
     </div>
   </section>
+  <!-- 覆盖全屏的点击层：动画完成后启用 -->
+  <div id="enterLayer" class="enter-layer" data-target="<%= tweets_path %>"></div>
+  <div class="footer-text">KAKU</div>
 </div>
 
 <!-- GSAP & ScrollTrigger（CDN） -->
@@ -29,12 +28,26 @@
 
 <script>
   gsap.registerPlugin(ScrollTrigger);
+  
+  gsap.set(".brand", {
+    opacity: 0,
+    scale: 0.95,
+    transformOrigin: "50% 50%",
+    clipPath: "inset(0% 50% 0% 50%)"   // 左右各收缩到中线
+  });
+
+  gsap.timeline({ defaults: { duration: 1.2, ease: "power3.out" } })
+    .to(".brand", {
+      opacity: 1,
+      scale: 1,
+      clipPath: "inset(0% 0% 0% 0%)"   // 展开到完整
+    })
+    .fromTo(".brand", { letterSpacing: "0px" }, { letterSpacing: "6px", duration: 1 }, "<");
 
   // 初始：位移/缩放/透明，制造层次
   gsap.set(".cone",   { y: 0,  opacity: 0, scale: 0.98 });
   gsap.set(".scoop1", { y: -40, opacity: 0, scale: 0.96 });
   gsap.set(".scoop2", { y: -60,opacity: 0, scale: 0.95 });
-  gsap.set(".scoop3", { y: -80,opacity: 0, scale: 0.94 });
   gsap.set(".headline .line", { yPercent: 100, opacity: 0 });
 
   // 滚动时间线：pin 住容器，滚动推进动画
@@ -42,8 +55,8 @@
     scrollTrigger: {
       trigger: ".ice-hero.-scroll",
       start: "top top",
-      end: "+=200%",   // 场景长度：想更慢可改 240%/260%
-      scrub: 1,        // 跟手；1~2 更丝滑
+      end: "+=200%", 
+      scrub: 1,        
       pin: true
     }
   });
@@ -51,6 +64,32 @@
   tl.to(".cone",   { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" })
     .to(".scoop1", { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, ">+0.05")
     .to(".scoop2", { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, ">+0.05")
-    .to(".scoop3", { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, ">+0.05")
     .to(".headline .line", { yPercent: 0, opacity: 1, stagger: 0.20, duration: 0.45, ease: "power2.out" }, 0.05);
+
+  // ===== 动画完成后，允许点击任意处进入列表 =====
+  const layer = document.getElementById('enterLayer');
+
+  function goInside() {
+    const target = layer?.dataset.target;
+    if (target) window.location.href = target;
+  }
+
+  if (layer) {
+    tl.eventCallback("onComplete", () => {
+      layer.classList.add('ready');
+    });
+
+    ScrollTrigger.create({
+      trigger: ".ice-hero.-scroll",
+      start: "top top",
+      end: "+=200%",
+      onLeave: () => layer.classList.add('ready')
+    });
+
+    layer.addEventListener('click', goInside);
+    window.addEventListener('keydown', (e) => {
+      if (!layer.classList.contains('ready')) return;
+      if (e.key === 'Enter' || e.key === ' ') goInside();
+    }, { passive: true });
+  }
 </script>

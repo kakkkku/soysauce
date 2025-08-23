@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_08_02_111731) do
+ActiveRecord::Schema[7.1].define(version: 2025_08_21_181200) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -49,6 +49,16 @@ ActiveRecord::Schema[7.1].define(version: 2025_08_02_111731) do
     t.index ["user_id"], name: "index_comments_on_user_id"
   end
 
+  create_table "ingredients", force: :cascade do |t|
+    t.integer "tweet_id", null: false
+    t.string "name"
+    t.string "amount"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tweet_id"], name: "index_ingredients_on_tweet_id"
+  end
+
   create_table "likes", force: :cascade do |t|
     t.integer "tweet_id", null: false
     t.integer "user_id", null: false
@@ -58,10 +68,20 @@ ActiveRecord::Schema[7.1].define(version: 2025_08_02_111731) do
     t.index ["user_id"], name: "index_likes_on_user_id"
   end
 
+  create_table "steps", force: :cascade do |t|
+    t.integer "tweet_id", null: false
+    t.text "body"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tweet_id"], name: "index_steps_on_tweet_id"
+  end
+
   create_table "tags", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_tags_on_name", unique: true
   end
 
   create_table "tweet_tag_relations", force: :cascade do |t|
@@ -84,6 +104,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_08_02_111731) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.string "servings"
   end
 
   create_table "users", force: :cascade do |t|
@@ -103,8 +124,10 @@ ActiveRecord::Schema[7.1].define(version: 2025_08_02_111731) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "comments", "tweets"
   add_foreign_key "comments", "users"
+  add_foreign_key "ingredients", "tweets"
   add_foreign_key "likes", "tweets"
   add_foreign_key "likes", "users"
+  add_foreign_key "steps", "tweets"
   add_foreign_key "tweet_tag_relations", "tags"
   add_foreign_key "tweet_tag_relations", "tweets"
 end

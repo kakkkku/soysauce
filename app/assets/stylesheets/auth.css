@@ -1,0 +1,69 @@
+/* Auth pages: fullscreen yellow background + centered white card */
+
+:root{
+  --auth-yellow: #f6c342; /* 和 toppage 同系的黄色 */
+  --header-h: 0px;        /* 如有固定导航，改成其高度；没有就保持 0 */
+}
+
+.auth-wrap{
+  min-height: calc(100vh - var(--header-h));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 16px;
+  background: transparent;
+}
+
+/* 满屏黄色背景 */
+.auth-wrap--full{
+  background: var(--auth-yellow);
+}
+
+/* 中央卡片 */
+.auth-card{
+  width: min(640px, 92vw);
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px 28px 24px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
+  border: 0;
+}
+
+.auth-title{
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.auth-card .field{ margin: 12px 0; }
+.auth-card label{ display:block; margin-bottom: 6px; font-weight: 600; }
+
+.auth-card .form-input,
+.auth-card input[type="email"],
+.auth-card input[type="password"]{
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px;
+}
+
+.auth-card .remember{ display: flex; align-items: center; gap: 8px; }
+.auth-card .actions{  margin-top: 18px; }
+
+.auth-card .btn-primary{
+  display: inline-block; width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px; border: none;
+  background: #222; color:#fff; font-weight:700; cursor:pointer;
+}
+.auth-card .btn-primary:hover{ filter: brightness(0.97); }
+
+.auth-links{
+  margin-top: 12px;
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 480px){
+  .auth-card{ width: 100%; padding: 20px; }
+}

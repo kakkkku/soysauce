@@ -47,7 +47,7 @@ gem "bootsnap", require: false
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ]
-  gem 'sqlite3' 
+  gem 'sqlite3', '~> 1.7', group: [:development, :test]
   gem 'dotenv-rails'
 end
 
@@ -71,11 +71,10 @@ end
 gem 'devise'
 gem 'carrierwave', '~> 1.3', '>= 1.3.1'
 gem 'cloudinary', '< 2.0.0'
-gem 'dotenv-rails'
 gem 'ffi'
 gem 'sassc-rails'
 
 # PostgreSQL → 本番用
 group :production do
-  gem 'pg'
+  gem 'pg', '~> 1.5'
 end
